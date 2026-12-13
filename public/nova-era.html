@@ -129,7 +129,7 @@ select,textarea{width:100%;background:#0f0f10;color:var(--txt);border:1px solid 
   <div class="rule"></div>
 </header>
 <nav id="siteTabs" aria-label="Navegação principal"><button type="button" data-page="home" aria-current="page"><span aria-hidden="true">⌂</span>Início</button><button type="button" data-page="cuts"><span aria-hidden="true">✂</span>Estilos</button><button type="button" data-page="booking"><span aria-hidden="true">▣</span>Agenda</button><button type="button" data-page="about"><span aria-hidden="true">✦</span>Quem somos</button><button type="button" data-page="reviews"><span aria-hidden="true">★</span>Avaliações</button><button type="button" data-page="panel"><span aria-hidden="true">♙</span>Painel</button></nav>
-<div id="sideCard" class="side-card" aria-hidden="true"><div id="sideCardInner" class="side-card-inner"><div class="side-card-face">Agende em segundos, sem sair de casa.</div><div class="side-card-face side-card-back">Chegue no seu horário e sente na cadeira.</div></div></div>
+<div id="sideCard" class="side-card" aria-hidden="true"><div id="sideCardInner" class="side-card-inner"><div class="side-card-face" id="cardFrontTxt">Agende em segundos, sem sair de casa.</div><div class="side-card-face side-card-back" id="cardBackTxt">Chegue no seu horário e sente na cadeira.</div></div></div>
 <main>
   <div id="page-home" class="site-page">
     <div id="openingBanner" class="opening-banner" role="status"><span class="opening-dot" aria-hidden="true"></span><span id="openingText"></span></div>
@@ -205,6 +205,7 @@ var DEFAULT_CANCEL_MESSAGE="Olá, {nome}! Aqui é {barbeiro}, da Nova Era Barbea
 function messageFor(template,b){var values={nome:b.name||"",barbeiro:b.barberName||"",servico:b.service||"",data:fmtDate(b.date||""),horario:b.time||"",telefone:b.phone||""};return String(template||"").replace(/\{(nome|barbeiro|servico|data|horario|telefone)\}/g,function(_,key){return values[key]||""})}
 try{var LS=localStorage.getItem("novaera_site");if(LS)DATA=JSON.parse(LS)}catch(e){}
 document.getElementById("mount").appendChild(document.getElementById("tpl").content.cloneNode(true));
+(function(){var f=document.getElementById("cardFrontTxt"),b=document.getElementById("cardBackTxt");if(f&&DATA.cardFront)f.textContent=DATA.cardFront;if(b&&DATA.cardBack)b.textContent=DATA.cardBack})();
 var BARBERS=[{id:"b1",name:"Biel",cls:"t1",wa:"5586999981178"},{id:"b2",name:"Nicolas",cls:"t2",wa:"5586999981178"}]; // wa = WhatsApp de cada barbeiro (55 + DDD + número)
 var SERVICES=[{id:"corte",name:"Corte",min:30},{id:"barba",name:"Barba",min:15},{id:"combo",name:"Corte + Barba",min:30},{id:"corte-sobrancelha",name:"Corte + Sobrancelha",min:30},{id:"corte-pigmentacao",name:"Corte + Pigmentação",min:30},{id:"quimica",name:"Química",min:0,whatsapp:true}];
 function api(o){return fetch("/api/public/barber-accounts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||"erro");return j.data})})}
@@ -542,7 +543,8 @@ function renderEditor(){
     '<div class="gal">'+(d.photos||[]).map(function(u,k){return '<div class="ph"><img alt="" src="'+u+'"><button type="button" data-rm="'+b.id+':'+k+'">×</button></div>'}).join("")+'</div></div>';
   });
   h+='<div class="sub r"><b>Dias fechados</b><p class="note">Marque feriados ou dias sem atendimento. Nesses dias os clientes não conseguem agendar.</p><label>Dia</label><input type="date" id="clDate"><label>Quem não atende</label><select id="clWho"><option value="all">A barbearia toda</option>'+BARBERS.filter(function(b){return !ME||b.id===ME.b}).map(function(b){return '<option value="'+b.id+'">Só '+esc(b.name)+'</option>'}).join("")+'</select><label>Motivo (opcional)</label><input id="clNote" maxlength="30" placeholder="Ex.: Feriado"><button class="go" type="button" id="clAdd">Fechar este dia</button><div id="clList"></div></div>';
-  h+='<div class="sub"><b>Localização da barbearia</b><label>Endereço (para o mapa incorporado)</label><input id="addrIn" placeholder="Rua, bairro, cidade - UF" value="'+attr(ED.addr||"")+'"><label>Link do Google Maps</label><input id="locIn" placeholder="https://maps.app.goo.gl/..." value="'+attr(ED.loc||"")+'"></div>';
+  h+='<div class="sub"><b>Frases do cartãozinho</b><label>Frase da frente</label><input id="cardFrontIn" maxlength="80" value="'+attr(ED.cardFront||"Agende em segundos, sem sair de casa.")+'"><label>Frase do verso</label><input id="cardBackIn" maxlength="80" value="'+attr(ED.cardBack||"Chegue no seu horário e sente na cadeira.")+'"></div>';
+   h+='<div class="sub"><b>Localização da barbearia</b><label>Endereço (para o mapa incorporado)</label><input id="addrIn" placeholder="Rua, bairro, cidade - UF" value="'+attr(ED.addr||"")+'"><label>Link do Google Maps</label><input id="locIn" placeholder="https://maps.app.goo.gl/..." value="'+attr(ED.loc||"")+'"></div>';
   h+='<div class="sub"><b>Links da barbearia</b>';
   for(var k=0;k<3;k++){var l=ED.links[k]||{};h+='<label>Nome do link</label><input data-l="'+k+'" data-g="l" maxlength="30" value="'+attr(l.l||"")+'"><label>Endereço (https://...)</label><input data-l="'+k+'" data-g="u" value="'+attr(l.u||"")+'">'}
   h+='</div><div class="msg err hide" id="edErr"></div><button class="go" id="edSave">Salvar e publicar</button>';
@@ -551,7 +553,7 @@ function renderEditor(){
 }
 $("edWrap").addEventListener("input",function(e){
   var t=e.target;
-  if(t.id==="locIn")ED.loc=t.value;   if(t.id==="addrIn")ED.addr=t.value;
+  if(t.id==="locIn")ED.loc=t.value;   if(t.id==="addrIn")ED.addr=t.value;   if(t.id==="cardFrontIn")ED.cardFront=t.value;   if(t.id==="cardBackIn")ED.cardBack=t.value;
   if(t.id==="homeTitleIn")ED.homeTitle=t.value;
   if(t.id==="homeCopyIn")ED.homeCopy=t.value;
   if(t.dataset.f)ED.barbers[t.dataset.b][t.dataset.f]=t.value;
@@ -579,6 +581,8 @@ async function saveEd(){
   out.links=(out.links||[]).filter(function(l){return l&&l.l&&PUB.test((l.u||"").trim())}).map(function(l){return {l:l.l.trim(),u:l.u.trim()}});
   out.loc=(out.loc||"").trim();
   out.addr=(out.addr||"").trim().slice(0,200);
+  out.cardFront=(out.cardFront||"Agende em segundos, sem sair de casa.").trim().slice(0,80);
+  out.cardBack=(out.cardBack||"Chegue no seu horário e sente na cadeira.").trim().slice(0,80);
   out.homeTitle=(out.homeTitle||"Seu estilo começa aqui.").trim().slice(0,100);
   out.homeCopy=(out.homeCopy||"Cuidado, precisão e personalidade em cada detalhe. Escolha seu barbeiro e reserve seu horário.").trim().slice(0,240);
   if(out.loc&&!PUB.test(out.loc))return edErr("O link da localização precisa começar com https://");

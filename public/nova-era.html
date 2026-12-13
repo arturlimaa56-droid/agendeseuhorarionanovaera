@@ -542,7 +542,7 @@ function renderEditor(){
     '<div class="gal">'+(d.photos||[]).map(function(u,k){return '<div class="ph"><img alt="" src="'+u+'"><button type="button" data-rm="'+b.id+':'+k+'">×</button></div>'}).join("")+'</div></div>';
   });
   h+='<div class="sub r"><b>Dias fechados</b><p class="note">Marque feriados ou dias sem atendimento. Nesses dias os clientes não conseguem agendar.</p><label>Dia</label><input type="date" id="clDate"><label>Quem não atende</label><select id="clWho"><option value="all">A barbearia toda</option>'+BARBERS.filter(function(b){return !ME||b.id===ME.b}).map(function(b){return '<option value="'+b.id+'">Só '+esc(b.name)+'</option>'}).join("")+'</select><label>Motivo (opcional)</label><input id="clNote" maxlength="30" placeholder="Ex.: Feriado"><button class="go" type="button" id="clAdd">Fechar este dia</button><div id="clList"></div></div>';
-  h+='<div class="sub"><b>Localização da barbearia</b><label>Endereço (para o mapa incorporado)</label><input id="addrIn" placeholder="Rua, bairro, cidade - UF" value="'+attr(ED.addr||"")+'"><label>Link do Google Maps</label><input id="locIn" placeholder="https://maps.app.goo.gl/..." value="'+attr(ED.loc||"")+'"></div>';
+  h+='<div class="sub"><b>Localização da barbearia</b><label>Endereço (para o mapa incorporado)</label><input id="addrIn" placeholder="Rua, bairro, cidade - UF" value="'+attr(ED.addr||"")+'"><label>Link do Google Maps</label><input id="locIn" placeholder="https://maps.app.goo.gl/..." value="'+attr(ED.loc||"")+'"><label>Link de avaliação do Google</label><input id="grevIn" placeholder="https://search.google.com/local/writereview?placeid=..." value="'+attr(ED.googleReview||"")+'"></div>';
   h+='<div class="sub"><b>Links da barbearia</b>';
   for(var k=0;k<3;k++){var l=ED.links[k]||{};h+='<label>Nome do link</label><input data-l="'+k+'" data-g="l" maxlength="30" value="'+attr(l.l||"")+'"><label>Endereço (https://...)</label><input data-l="'+k+'" data-g="u" value="'+attr(l.u||"")+'">'}
   h+='</div><div class="msg err hide" id="edErr"></div><button class="go" id="edSave">Salvar e publicar</button>';
@@ -551,7 +551,7 @@ function renderEditor(){
 }
 $("edWrap").addEventListener("input",function(e){
   var t=e.target;
-  if(t.id==="locIn")ED.loc=t.value;   if(t.id==="addrIn")ED.addr=t.value;
+  if(t.id==="locIn")ED.loc=t.value;   if(t.id==="addrIn")ED.addr=t.value;   if(t.id==="grevIn")ED.googleReview=t.value;
   if(t.id==="homeTitleIn")ED.homeTitle=t.value;
   if(t.id==="homeCopyIn")ED.homeCopy=t.value;
   if(t.dataset.f)ED.barbers[t.dataset.b][t.dataset.f]=t.value;
@@ -577,7 +577,7 @@ async function saveEd(){
   var out=JSON.parse(JSON.stringify(ED));
   BARBERS.forEach(function(b){var d=out.barbers[b.id]=out.barbers[b.id]||{};d.wa=waNum(d.wa);d.ig=(d.ig||"").trim();d.bio=(d.bio||"").trim();d.bookingMessage=(d.bookingMessage||DEFAULT_BOOKING_MESSAGE).trim().slice(0,1000);d.cancelMessage=(d.cancelMessage||DEFAULT_CANCEL_MESSAGE).trim().slice(0,1000)});
   out.links=(out.links||[]).filter(function(l){return l&&l.l&&PUB.test((l.u||"").trim())}).map(function(l){return {l:l.l.trim(),u:l.u.trim()}});
-  out.loc=(out.loc||"").trim();
+  out.loc=(out.loc||"").trim();out.googleReview=(out.googleReview||"").trim();
   out.addr=(out.addr||"").trim().slice(0,200);
   out.homeTitle=(out.homeTitle||"Seu estilo começa aqui.").trim().slice(0,100);
   out.homeCopy=(out.homeCopy||"Cuidado, precisão e personalidade em cada detalhe. Escolha seu barbeiro e reserve seu horário.").trim().slice(0,240);
@@ -591,7 +591,7 @@ async function saveEd(){
     }catch(x){edErr("Não foi possível salvar: as fotos ficaram pesadas demais para este aparelho. Remova algumas e tente de novo.")}
     return;
   }
-  var meta={loc:out.loc,links:out.links,closed:out.closed,homeTitle:out.homeTitle,homeCopy:out.homeCopy,barbers:{}},jobs=[],old=(siteMeta&&siteMeta.barbers)||{};
+  var meta={loc:out.loc,googleReview:out.googleReview||"",links:out.links,closed:out.closed,homeTitle:out.homeTitle,homeCopy:out.homeCopy,barbers:{}},jobs=[],old=(siteMeta&&siteMeta.barbers)||{};
   for(var bi=0;bi<BARBERS.length;bi++){
     var id=BARBERS[bi].id,d=out.barbers[id],ph=(d.photos||[]).filter(okImg),on=(old[id]&&old[id].n)||0;
     if(ME&&ME.b&&id!==ME.b){meta.barbers[id]=old[id]||{wa:d.wa,ig:d.ig,bio:d.bio,n:ph.length};continue}
@@ -673,7 +673,7 @@ $("reviewForm").onsubmit=async function(e){
   e.preventDefault();var msg=$("reviewMessage"),button=$("reviewSend"),name=$("reviewName").value.trim(),comment=$("reviewComment").value.trim();msg.classList.remove("hide");msg.classList.add("err");msg.classList.remove("ok");
   if(!name){msg.textContent="Digite seu nome.";$("reviewName").focus();return}if(!reviewRating){msg.textContent="Escolha de 1 a 5 estrelas.";return}
   button.disabled=true;button.textContent="Enviando…";
-  try{var response=await fetch("/api/public/reviews",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:name,rating:reviewRating,comment:comment})}),result=await response.json();if(!response.ok)throw new Error();reviews.unshift(result.review);reviewsLoaded=true;renderReviews();$("reviewForm").reset();setReviewRating(0);msg.classList.remove("err");msg.classList.add("ok");msg.textContent="Avaliação enviada. Obrigado!";await fetchReviews()}catch(error){msg.textContent="Não foi possível enviar agora. Confira a internet e tente novamente."}finally{button.disabled=false;button.textContent="Enviar avaliação"}
+  try{var response=await fetch("/api/public/reviews",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:name,rating:reviewRating,comment:comment})}),result=await response.json();if(!response.ok)throw new Error();reviews.unshift(result.review);reviewsLoaded=true;renderReviews();var sentRating=reviewRating;$("reviewForm").reset();setReviewRating(0);msg.classList.remove("err");msg.classList.add("ok");msg.textContent="Avaliação enviada. Obrigado! Abrindo o Google para você publicar a mesma avaliação lá…";await fetchReviews();var gtext=comment||("Avaliação "+sentRating+" de 5 estrelas na Barbearia Nova Era.");try{await navigator.clipboard.writeText(gtext)}catch(e){}var glink=(DATA.googleReview||"").trim()||("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent("Barbearia Nova Era "+(DATA.addr||"Parnaíba PI")));msg.innerHTML="Avaliação enviada. Obrigado!<br>Seu comentário foi copiado: no Google, toque nas mesmas "+sentRating+" estrelas e cole o texto.<br><a class=\"lnk\" href=\""+glink+"\" target=\"_blank\" rel=\"noreferrer\">Avaliar no Google agora</a>";setTimeout(function(){window.open(glink,"_blank")},2500)}catch(error){msg.textContent="Não foi possível enviar agora. Confira a internet e tente novamente."}finally{button.disabled=false;button.textContent="Enviar avaliação"}
 };
 $("adminReviews").addEventListener("click",async function(e){var b=e.target.closest("button[data-delete-review]");if(!b||!ME)return;if(!confirm("Apagar definitivamente esta avaliação?"))return;b.disabled=true;try{var response=await fetch("/api/public/reviews",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"delete",token:ME.token,id:b.dataset.deleteReview})});if(!response.ok)throw new Error();reviews=reviews.filter(function(r){return r.id!==b.dataset.deleteReview});renderReviews();await fetchReviews()}catch(error){b.disabled=false;alert("Não foi possível apagar. Entre novamente no painel e tente de novo.")}});
 $("tabRv").onclick=function(){if(!UNL)return;$("list").classList.add("hide");$("edWrap").classList.add("hide");$("adminReviews").classList.remove("hide");renderReviews();fetchReviews()};

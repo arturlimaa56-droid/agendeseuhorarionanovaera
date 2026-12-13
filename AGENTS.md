@@ -31,3 +31,6 @@ use the editor.
 
 - Barber-area logins live in Lovable Cloud (bcrypt-hashed via DB functions callable only by service_role) and are reached from public/nova-era.html through /api/public/barber-accounts; why: changes must apply on every device.
 - The site editor queues photo writes only for the signed-in barber, while the administrator can save both profiles; why: unrelated unsynchronized photos must not cause authorized saves to fail.
+- Reviews use an anonymous client with explicit read/insert policies; deletion validates a live barber session before using the privileged client, so visitors cannot erase reviews.
+- The opening banner derives intervals from the booking slot generator, weekly closure and shared closed dates in the shop's time zone, so it stays aligned with existing availability.
+- Keep the static page's feature rules inside its existing app-code closure, so the current HTML export and editor retain the added features.

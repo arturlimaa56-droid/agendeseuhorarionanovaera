@@ -9,7 +9,7 @@ async function saveAs(barber: string | null, old: Record<string, unknown> = {}) 
   const setSite = vi.fn().mockResolvedValue(undefined);
   const profile = (label: string) => ({ wa: "", ig: "", bio: "", photos: [`data:image/jpeg;base64,${label}`] });
   const elements = { edErr: { classList: { add: vi.fn() } }, edSave: { disabled: false, textContent: "" } };
-  const run = new Function("ED", "BARBERS", "ME", "$", "waNum", "PUB", "iso", "siteRef", "photoRef", "siteMeta", "sitePh", "okImg", "edErr", "setTimeout", `${saveCode}; return saveEd();`);
+  const run = new Function("ED", "BARBERS", "ME", "$", "waNum", "PUB", "iso", "siteRef", "photoRef", "siteMeta", "sitePh", "okImg", "edErr", "setTimeout", "DEFAULT_BOOKING_MESSAGE", "DEFAULT_CANCEL_MESSAGE", `${saveCode}; return saveEd();`);
   await run(
     { barbers: { b1: profile("Biel"), b2: profile("Nicolas") }, links: [], closed: [], loc: "" },
     [{ id: "b1" }, { id: "b2" }], { b: barber },
@@ -17,7 +17,7 @@ async function saveAs(barber: string | null, old: Record<string, unknown> = {}) 
     () => "2026-11-11", { set: setSite },
     { doc: (key: string) => ({ set: async () => { photoWrites.push(key); }, delete: async () => { photoWrites.push(key); } }) },
     { barbers: old }, null, (value: string) => value.startsWith("data:image/jpeg;base64,"),
-    (message: string) => { throw new Error(message); }, () => {},
+    (message: string) => { throw new Error(message); }, () => {}, "Mensagem de agendamento", "Mensagem de cancelamento",
   );
   return { photoWrites, meta: setSite.mock.calls[0]?.[0] };
 }

@@ -25,6 +25,7 @@ export type Database = {
           name: string
           pin_hash: string
         }
+        ComputedFields: never
         Insert: {
           barber_id?: string | null
           created_at?: string
@@ -53,6 +54,7 @@ export type Database = {
           expires_at: string
           token: string
         }
+        ComputedFields: never
         Insert: {
           account_id: string
           expires_at?: string
@@ -77,16 +79,17 @@ export type Database = {
         Row: {
           barber: string
           created_at: string
-          data: Json
+          data: NonNullable<Json>
           date: string
           dur: number
           id: string
           time: string
         }
+        ComputedFields: never
         Insert: {
           barber: string
           created_at?: string
-          data: Json
+          data: NonNullable<Json>
           date: string
           dur?: number
           id: string
@@ -95,7 +98,7 @@ export type Database = {
         Update: {
           barber?: string
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           date?: string
           dur?: number
           id?: string
@@ -103,21 +106,47 @@ export type Database = {
         }
         Relationships: []
       }
+      reviews: {
+        Row: {
+          comment: string
+          created_at: string
+          id: string
+          name: string
+          rating: number
+        }
+        ComputedFields: never
+        Insert: {
+          comment?: string
+          created_at?: string
+          id?: string
+          name: string
+          rating: number
+        }
+        Update: {
+          comment?: string
+          created_at?: string
+          id?: string
+          name?: string
+          rating?: number
+        }
+        Relationships: []
+      }
       site_content: {
         Row: {
           key: string
           updated_at: string
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
-          value: Json
+          value: NonNullable<Json>
         }
         Update: {
           key?: string
           updated_at?: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
       }

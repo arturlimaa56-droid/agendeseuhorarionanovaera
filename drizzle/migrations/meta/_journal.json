@@ -15,6 +15,13 @@
       "when": 1794326069331,
       "tag": "0001_shared_site_and_bookings",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797135460293,
+      "tag": "0002_nova_era_reviews",
+      "breakpoints": true
     }
   ]
 }

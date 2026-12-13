@@ -91,6 +91,36 @@ select,textarea{width:100%;background:#0f0f10;color:var(--txt);border:1px solid 
 .lb img{max-width:96vw;max-height:86vh;object-fit:contain;border-radius:6px}
 .lb button{position:absolute;background:#000b;color:#fff;border:1px solid var(--gold);border-radius:50%;width:44px;height:44px;font-size:1.5rem;line-height:1;cursor:pointer}
 .lb .cl{top:calc(12px + env(safe-area-inset-top,0px));right:12px}.lb .pv{left:8px;top:50%;margin-top:-22px}.lb .nx{right:8px;top:50%;margin-top:-22px}
+/* Novos recursos: cores do cartão, funcionamento e avaliações. */
+:root{--open-bg:#0c2a1b;--open-line:#36a66c;--open-text:#9df1bb;--closed-bg:#300f16;--closed-line:var(--red);--closed-text:#ffb3ba}
+.opening-banner{position:relative;z-index:10;display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:12px 10px;margin-bottom:16px;border:1px solid;border-radius:6px;font:600 14px/1.4 system-ui,sans-serif;text-align:center}
+.opening-banner.is-open{background:var(--open-bg);border-color:var(--open-line);color:var(--open-text)}
+.opening-banner.is-closed{background:var(--closed-bg);border-color:var(--closed-line);color:var(--closed-text)}
+.opening-dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.is-open .opening-dot{animation:openPulse 1.7s ease-in-out infinite}
+@keyframes openPulse{50%{opacity:.3}}
+.side-card{position:fixed;left:0;top:36%;width:180px;height:132px;z-index:9;pointer-events:none;perspective:900px;will-change:transform}
+.side-card-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;will-change:transform}
+.side-card-face{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px 20px;text-align:center;background:var(--bg);border:1px solid var(--gold);border-radius:6px;color:var(--gold2);font-size:17px;line-height:1.4;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.side-card-back{transform:rotateY(180deg)}
+.review-summary{display:flex;align-items:center;gap:18px;margin:0 0 24px;padding:12px 0;border-bottom:1px solid var(--gold)}
+.review-average{font-size:44px;color:var(--gold2);line-height:1.2}
+.review-summary p{margin:0;color:var(--mut);font-size:14px}
+.review-stars{color:var(--gold2);font-family:system-ui,sans-serif;white-space:nowrap}
+.review-form{margin-bottom:28px}
+.review-star-picker{display:flex;gap:8px;min-height:48px;align-items:center}
+.review-star-picker button{width:44px;height:44px;border:0;background:none;color:var(--mut);font-size:32px;cursor:pointer;line-height:1;padding:0}
+.review-star-picker button.selected{color:var(--gold2)}
+.review-star-picker button:focus-visible{outline:1px solid var(--gold);outline-offset:2px;border-radius:4px}
+.review-rating-text{min-height:24px;color:var(--mut);font-size:13px}
+.review-row{padding:18px 0;border-top:1px solid var(--line)}
+.review-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.review-heading b{overflow-wrap:anywhere;color:var(--txt)}
+.review-row p{margin:8px 0 12px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--mut);font:14px/1.6 system-ui,sans-serif}
+.review-panel-summary{color:var(--gold2)}
+#page-reviews{padding:6px 0 16px}
+@media(max-width:640px){.side-card{width:114px;height:106px;top:24%}.side-card-face{padding:10px 12px;font-size:12px}.review-heading{gap:6px}}
+@media(prefers-reduced-motion:reduce){.is-open .opening-dot{animation:none}.side-card{display:none}}
 </style>
 </head><body><template id="tpl">
 <div class="pole"></div>
@@ -98,9 +128,11 @@ select,textarea{width:100%;background:#0f0f10;color:var(--txt);border:1px solid 
   <img class="brand-logo" src="/nova-era-logo.webp" alt="Barbearia Nova Era"><h1 class="visually-hidden">Nova Era<span>Barbearia</span></h1>
   <div class="rule"></div>
 </header>
-<nav id="siteTabs" aria-label="Navegação principal"><button type="button" data-page="home" aria-current="page"><span aria-hidden="true">⌂</span>Início</button><button type="button" data-page="cuts"><span aria-hidden="true">✂</span>Estilos</button><button type="button" data-page="booking"><span aria-hidden="true">▣</span>Agenda</button><button type="button" data-page="about"><span aria-hidden="true">✦</span>Quem somos</button><button type="button" data-page="panel"><span aria-hidden="true">♙</span>Painel</button></nav>
+<nav id="siteTabs" aria-label="Navegação principal"><button type="button" data-page="home" aria-current="page"><span aria-hidden="true">⌂</span>Início</button><button type="button" data-page="cuts"><span aria-hidden="true">✂</span>Estilos</button><button type="button" data-page="booking"><span aria-hidden="true">▣</span>Agenda</button><button type="button" data-page="about"><span aria-hidden="true">✦</span>Quem somos</button><button type="button" data-page="reviews"><span aria-hidden="true">★</span>Avaliações</button><button type="button" data-page="panel"><span aria-hidden="true">♙</span>Painel</button></nav>
+<div id="sideCard" class="side-card" aria-hidden="true"><div id="sideCardInner" class="side-card-inner"><div class="side-card-face">Agende em segundos, sem sair de casa.</div><div class="side-card-face side-card-back">Chegue no seu horário e sente na cadeira.</div></div></div>
 <main>
   <div id="page-home" class="site-page">
+    <div id="openingBanner" class="opening-banner" role="status"><span class="opening-dot" aria-hidden="true"></span><span id="openingText"></span></div>
     <section class="home-hero"><p class="eyebrow">BARBEARIA NOVA ERA</p><h2 class="home-title" id="homeTitle">Seu estilo começa aqui.</h2><p class="home-copy" id="homeCopy">Cuidado, precisão e personalidade em cada detalhe. Escolha seu barbeiro e reserve seu horário.</p><button type="button" class="go" id="homeBook">Agendar horário</button><a class="home-whatsapp" href="https://wa.me/5586988664209?text=Ol%C3%A1%2C%20Biel!%20Gostaria%20de%20mais%20informa%C3%A7%C3%B5es." target="_blank" rel="noopener">Chamar no WhatsApp do Biel</a><a class="home-whatsapp" href="https://wa.me/5586999313350?text=Ol%C3%A1%2C%20Nicolas!%20Gostaria%20de%20mais%20informa%C3%A7%C3%B5es." target="_blank" rel="noopener">Chamar no WhatsApp do Nicolas</a></section>
     <section id="homeWork" class="home-work"></section>
   </div>
@@ -136,6 +168,17 @@ select,textarea{width:100%;background:#0f0f10;color:var(--txt);border:1px solid 
     <section id="showcase"></section>
   </div>
 
+  <div id="page-reviews" class="site-page hide">
+    <h2>Avaliações</h2>
+    <div class="review-summary"><strong id="reviewAverage" class="review-average">—</strong><div><span class="review-stars" aria-hidden="true">★★★★★</span><p id="reviewTotal">0 avaliações</p></div></div>
+    <form id="reviewForm" class="review-form">
+      <label for="reviewName">Nome</label><input id="reviewName" autocomplete="name" maxlength="80" required>
+      <label id="reviewStarsLabel">Sua nota</label><div id="reviewStars" class="review-star-picker" role="radiogroup" aria-labelledby="reviewStarsLabel"><button type="button" role="radio" aria-checked="false" aria-label="1 estrela" data-rating="1">★</button><button type="button" role="radio" aria-checked="false" aria-label="2 estrelas" data-rating="2">★</button><button type="button" role="radio" aria-checked="false" aria-label="3 estrelas" data-rating="3">★</button><button type="button" role="radio" aria-checked="false" aria-label="4 estrelas" data-rating="4">★</button><button type="button" role="radio" aria-checked="false" aria-label="5 estrelas" data-rating="5">★</button></div><div id="reviewRatingText" class="review-rating-text" aria-live="polite"></div>
+      <label for="reviewComment">Comentário (opcional)</label><textarea id="reviewComment" maxlength="1000"></textarea>
+      <div id="reviewMessage" class="msg hide" role="status"></div><button id="reviewSend" class="go" type="submit">Enviar avaliação</button>
+    </form><div id="reviewList" aria-live="polite"></div>
+  </div>
+
   <section class="hide" id="admin"><div id="accMgr" class="hide"></div>
     <h2>Agenda da barbearia</h2>
     <div id="pinBox">
@@ -144,9 +187,10 @@ select,textarea{width:100%;background:#0f0f10;color:var(--txt);border:1px solid 
       <div class="msg err hide" id="pinErr">Nome ou senha incorretos.</div>
       <button class="go" id="pinGo">Entrar</button>
     </div>
-    <div class="tabs hide" id="admTabs"><button class="ghost" id="tabAg">Agenda</button><button class="ghost" id="tabEd">Fotos e contatos</button></div>
+    <div class="tabs hide" id="admTabs"><button class="ghost" id="tabAg">Agenda</button><button class="ghost" id="tabEd">Fotos e contatos</button><button class="ghost" id="tabRv">Avaliações</button></div>
     <div id="list" class="hide"></div>
     <div id="edWrap" class="hide"></div>
+    <div id="adminReviews" class="hide"></div>
     <div style="margin-top:14px"><button class="ghost" id="back">← Voltar ao agendamento</button></div>
   </section>
 </main></template><div id="mount"></div>
@@ -227,7 +271,7 @@ function applySite(){
   if(!siteMeta)return;
   var o=JSON.parse(JSON.stringify(siteMeta));o.barbers=o.barbers||{};
   BARBERS.forEach(function(b){var d=o.barbers[b.id]=o.barbers[b.id]||{},a=(sitePh&&sitePh[b.id])||[],ph=[];for(var i=0;i<(d.n||0);i++)if(a[i])ph.push(a[i]);d.photos=ph});
-  DATA=o;if(typeof o.homeTitle==="string"&&$("homeTitle"))$("homeTitle").textContent=o.homeTitle;if(typeof o.homeCopy==="string"&&$("homeCopy"))$("homeCopy").textContent=o.homeCopy;renderShowcase();renderSlots();
+  DATA=o;updateOpening();scheduleCard();if(typeof o.homeTitle==="string"&&$("homeTitle"))$("homeTitle").textContent=o.homeTitle;if(typeof o.homeCopy==="string"&&$("homeCopy"))$("homeCopy").textContent=o.homeCopy;renderShowcase();renderSlots();
 }
 async function saveBooking(b){
   if(fs){
@@ -401,12 +445,12 @@ function renderAdmin(){
     setBookingStatus(id,status);
   }});
 }
-function showSitePage(page){["home","booking","about","cuts"].forEach(function(p){var el=$("page-"+p);if(el){el.classList.add("hide");if(p===page){void el.offsetWidth;el.classList.remove("hide")}}});Array.prototype.forEach.call(document.querySelectorAll("#siteTabs button[data-page]"),function(b){if(b.dataset.page===page)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});window.scrollTo({top:0,behavior:"smooth"})}
-function openBarberPanel(){$("siteTabs").classList.add("hide");["home","booking","about","cuts"].forEach(function(p){var el=$("page-"+p);if(el)el.classList.add("hide")});$("page-booking").classList.remove("hide");$("booking").classList.add("hide");$("done").classList.add("hide");$("admin").classList.remove("hide");$("adminBtn").classList.add("hide");window.scrollTo(0,0)}
+function showSitePage(page){$("sideCard").classList.toggle("hide",page!=="home");if(page==="reviews")fetchReviews();["home","booking","about","cuts","reviews"].forEach(function(p){var el=$("page-"+p);if(el){el.classList.add("hide");if(p===page){void el.offsetWidth;el.classList.remove("hide")}}});Array.prototype.forEach.call(document.querySelectorAll("#siteTabs button[data-page]"),function(b){if(b.dataset.page===page)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});window.scrollTo({top:0,behavior:"smooth"})}
+function openBarberPanel(){$("sideCard").classList.add("hide");$("siteTabs").classList.add("hide");["home","booking","about","cuts","reviews"].forEach(function(p){var el=$("page-"+p);if(el)el.classList.add("hide")});$("page-booking").classList.remove("hide");$("booking").classList.add("hide");$("done").classList.add("hide");$("admin").classList.remove("hide");$("adminBtn").classList.add("hide");window.scrollTo(0,0)}
 $("siteTabs").addEventListener("click",function(e){var b=e.target.closest("button[data-page]");if(!b)return;if(b.dataset.page==="panel"){openBarberPanel();return}showSitePage(b.dataset.page)});
 $("homeBook").onclick=function(){showSitePage("booking")};
 $("adminBtn").onclick=openBarberPanel;
-$("back").onclick=function(){if(fbAuth){if(unsubFull){unsubFull();unsubFull=null}fullDocs=[];fbAuth.signOut();mergeDb()}$("pinErr").classList.add("hide");$("admin").classList.add("hide");$("siteTabs").classList.remove("hide");showSitePage("home");$("adminBtn").classList.remove("hide");$("booking").classList.remove("hide");$("pin").value="";$("uname").value="";ME=null;$("pinBox").classList.remove("hide");$("list").classList.add("hide");UNL=false;$("admTabs").classList.add("hide");$("edWrap").classList.add("hide");if($("accMgr"))$("accMgr").classList.add("hide");renderAll()};
+$("back").onclick=function(){if(fbAuth){if(unsubFull){unsubFull();unsubFull=null}fullDocs=[];fbAuth.signOut();mergeDb()}$("pinErr").classList.add("hide");$("admin").classList.add("hide");$("siteTabs").classList.remove("hide");showSitePage("home");$("adminBtn").classList.remove("hide");$("booking").classList.remove("hide");$("pin").value="";$("uname").value="";ME=null;$("adminReviews").classList.add("hide");$("adminReviews").innerHTML="";$("pinBox").classList.remove("hide");$("list").classList.add("hide");UNL=false;$("admTabs").classList.add("hide");$("edWrap").classList.add("hide");if($("accMgr"))$("accMgr").classList.add("hide");renderAll()};
 $("pinGo").onclick=async function(){
   var acc=null;$("pinGo").disabled=true;
   try{acc=await api({action:"login",name:$("uname").value.trim(),pin:$("pin").value})}catch(e){acc=null}
@@ -420,7 +464,7 @@ $("pinGo").onclick=async function(){
     if(unsubFull)unsubFull();
     unsubFull=fs.collection("bookings").onSnapshot(function(s){fullDocs=s.docs.map(function(d){return d.data()}).filter(Boolean);mergeDb()},function(){});
   }
-  ME=acc;$("pinErr").classList.add("hide");UNL=true;$("pinBox").classList.add("hide");$("admTabs").classList.remove("hide");$("list").classList.remove("hide");renderAdmin();renderAccMgr();if(window.nePoll)window.nePoll();
+  ME=acc;renderReviews();$("pinErr").classList.add("hide");UNL=true;$("pinBox").classList.add("hide");$("admTabs").classList.remove("hide");$("list").classList.remove("hide");renderAdmin();renderAccMgr();if(window.nePoll)window.nePoll();
 };
 
 /* ---------- vitrine e painel de edição ---------- */
@@ -589,8 +633,60 @@ var UNL=false;
 var LASTDAY=iso(new Date());
 function newDay(){var t=iso(new Date());if(t===LASTDAY)return;LASTDAY=t;if(sel.date&&sel.date<t){sel.date=null;sel.time=null}renderDays();renderSlots()}
 setInterval(newDay,60000);document.addEventListener("visibilitychange",newDay);
-$("tabAg").onclick=function(){if(!UNL)return;$("edWrap").classList.add("hide");$("list").classList.remove("hide");renderAdmin()};
-$("tabEd").onclick=function(){if(!UNL)return;$("list").classList.add("hide");$("edWrap").classList.remove("hide");renderEditor()};
+$("tabAg").onclick=function(){if(!UNL)return;$("adminReviews").classList.add("hide");$("edWrap").classList.add("hide");$("list").classList.remove("hide");renderAdmin()};
+$("tabEd").onclick=function(){if(!UNL)return;$("adminReviews").classList.add("hide");$("list").classList.add("hide");$("edWrap").classList.remove("hide");renderEditor()};
+/* ---------- novas funções: regras ---------- */
+function shopClock(now){return new Date(now.toLocaleString("en-US",{timeZone:"America/Sao_Paulo"}))}
+function openingState(data,now,slots){
+  var intervals=[];
+  slots.forEach(function(t){var n=tm(t),last=intervals[intervals.length-1];if(last&&last[1]===n)last[1]=n+30;else intervals.push([n,n+30])});
+  function available(day){var k=iso(day);return day.getDay()!==0&&!BARBERS.every(function(b){return (data.closed||[]).some(function(c){return c.d===k&&(c.b==="all"||c.b===b.id)})})}
+  var minute=now.getHours()*60+now.getMinutes();
+  function time(n){return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0")}
+  if(available(now)){for(var i=0;i<intervals.length;i++){var slot=intervals[i];if(minute>=slot[0]&&minute<slot[1])return {open:true,text:"Aberto agora · fecha às "+time(slot[1])};if(minute<slot[0])return {open:false,text:"Fechado · abre hoje às "+time(slot[0])}}}
+  var next=new Date(now);for(var d=1;d<=370;d++){next.setDate(next.getDate()+1);if(available(next)&&intervals.length){var day=d===1?"amanhã":DAYN[next.getDay()]+", "+String(next.getDate()).padStart(2,"0")+"/"+String(next.getMonth()+1).padStart(2,"0");return {open:false,text:"Fechado · abre "+day+" às "+time(intervals[0][0])}}}
+  return {open:false,text:"Fechado · sem abertura prevista"};
+}
+function reviewSummary(list){var total=list.length,sum=list.reduce(function(n,r){return n+r.rating},0);return {total:total,average:total?sum/total:0}}
+function cardState(progress){var p=Math.max(0,Math.min(1,progress));return {progress:p,rotation:180*p,scale:1-.4*Math.sin(Math.PI*p)}}
+/* ---------- novas funções: interface ---------- */
+var reviews=[],reviewRating=0,reviewsLoaded=false,reviewRequest=null;
+function updateOpening(){var state=openingState(DATA,shopClock(new Date()),times()),el=$("openingBanner");el.classList.toggle("is-open",state.open);el.classList.toggle("is-closed",!state.open);$("openingText").textContent=state.text}
+function renderReviews(){
+  var summary=reviewSummary(reviews),score=summary.total?summary.average.toFixed(1).replace(".",","):"—";
+  $("reviewAverage").textContent=score;$("reviewTotal").textContent=summary.total+" "+(summary.total===1?"avaliação":"avaliações");
+  function rows(panel){return reviews.map(function(r){return '<article class="review-row"><div class="review-heading"><b>'+esc(r.name)+'</b><span class="review-stars" aria-label="'+r.rating+' de 5 estrelas">'+"★".repeat(r.rating)+"☆".repeat(5-r.rating)+'</span></div>'+(r.comment?'<p>'+esc(r.comment)+'</p>':"")+(panel?'<button class="x" type="button" data-delete-review="'+attr(r.id)+'">Apagar avaliação</button>':"")+'</article>'}).join("")}
+  var empty=reviewsLoaded?"Nenhuma avaliação ainda.":"Carregando avaliações…";
+  $("reviewList").innerHTML=rows(false)||'<p class="note">'+empty+'</p>';
+  if(ME)$("adminReviews").innerHTML='<h2>Avaliações dos clientes</h2><p class="review-panel-summary">'+score+' · '+summary.total+' '+(summary.total===1?"avaliação":"avaliações")+'</p>'+ (rows(true)||'<p class="note">'+empty+'</p>');
+}
+async function fetchReviews(){
+  if(reviewRequest)return reviewRequest;
+  reviewRequest=(async function(){try{var response=await fetch("/api/public/reviews"),result=await response.json();if(!response.ok)throw new Error();reviews=result.reviews;reviewsLoaded=true;renderReviews()}catch(e){if(!reviewsLoaded)$("reviewList").innerHTML='<p class="note">Não foi possível carregar as avaliações. <button type="button" class="ghost" id="retryReviews">Tentar novamente</button></p>';var retry=$("retryReviews");if(retry)retry.onclick=fetchReviews}finally{reviewRequest=null}})();
+  return reviewRequest;
+}
+function setReviewRating(n){reviewRating=n;Array.prototype.forEach.call($("reviewStars").querySelectorAll("button"),function(b){var v=Number(b.dataset.rating);b.classList.toggle("selected",v<=n);b.setAttribute("aria-checked",String(v===n));b.tabIndex=v===(n||1)?0:-1});$("reviewRatingText").textContent=n?n+" de 5 estrelas":""}
+$("reviewStars").addEventListener("click",function(e){var b=e.target.closest("button[data-rating]");if(b)setReviewRating(Number(b.dataset.rating))});
+$("reviewStars").addEventListener("keydown",function(e){var b=e.target.closest("button[data-rating]");if(!b)return;var n=Number(b.dataset.rating);if(e.key==="ArrowRight"||e.key==="ArrowUp")n=Math.min(5,n+1);else if(e.key==="ArrowLeft"||e.key==="ArrowDown")n=Math.max(1,n-1);else if(e.key==="Home")n=1;else if(e.key==="End")n=5;else return;e.preventDefault();setReviewRating(n);$("reviewStars").querySelector('[data-rating="'+n+'"]').focus()});
+$("reviewForm").onsubmit=async function(e){
+  e.preventDefault();var msg=$("reviewMessage"),button=$("reviewSend"),name=$("reviewName").value.trim(),comment=$("reviewComment").value.trim();msg.classList.remove("hide");msg.classList.add("err");msg.classList.remove("ok");
+  if(!name){msg.textContent="Digite seu nome.";$("reviewName").focus();return}if(!reviewRating){msg.textContent="Escolha de 1 a 5 estrelas.";return}
+  button.disabled=true;button.textContent="Enviando…";
+  try{var response=await fetch("/api/public/reviews",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:name,rating:reviewRating,comment:comment})}),result=await response.json();if(!response.ok)throw new Error();reviews.unshift(result.review);reviewsLoaded=true;renderReviews();$("reviewForm").reset();setReviewRating(0);msg.classList.remove("err");msg.classList.add("ok");msg.textContent="Avaliação enviada. Obrigado!";await fetchReviews()}catch(error){msg.textContent="Não foi possível enviar agora. Confira a internet e tente novamente."}finally{button.disabled=false;button.textContent="Enviar avaliação"}
+};
+$("adminReviews").addEventListener("click",async function(e){var b=e.target.closest("button[data-delete-review]");if(!b||!ME)return;if(!confirm("Apagar definitivamente esta avaliação?"))return;b.disabled=true;try{var response=await fetch("/api/public/reviews",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"delete",token:ME.token,id:b.dataset.deleteReview})});if(!response.ok)throw new Error();reviews=reviews.filter(function(r){return r.id!==b.dataset.deleteReview});renderReviews();await fetchReviews()}catch(error){b.disabled=false;alert("Não foi possível apagar. Entre novamente no painel e tente de novo.")}});
+$("tabRv").onclick=function(){if(!UNL)return;$("list").classList.add("hide");$("edWrap").classList.add("hide");$("adminReviews").classList.remove("hide");renderReviews();fetchReviews()};
+var cardTick=false;
+function updateSideCard(){
+  cardTick=false;var card=$("sideCard"),available=document.documentElement.scrollHeight-window.innerHeight,state=cardState(available>0?window.scrollY/Math.min(available,900):0),width=card.offsetWidth,x=(window.innerWidth-width*.72)*(1-state.progress)-width*.28*state.progress;
+  card.style.transform="translate3d("+x+"px,0,0) rotate("+(8-16*state.progress)+"deg) scale("+state.scale+")";$("sideCardInner").style.transform="rotateY("+state.rotation+"deg)";
+}
+function scheduleCard(){if(!cardTick){cardTick=true;requestAnimationFrame(updateSideCard)}}
+window.addEventListener("scroll",scheduleCard,{passive:true});window.addEventListener("resize",scheduleCard);
+setInterval(function(){updateOpening();fetchReviews()},15000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden){updateOpening();fetchReviews();scheduleCard()}});
+setReviewRating(0);renderReviews();fetchReviews();updateOpening();scheduleCard();
+
 renderAll();renderServices();renderShowcase();
 })();
 </script></body></html>

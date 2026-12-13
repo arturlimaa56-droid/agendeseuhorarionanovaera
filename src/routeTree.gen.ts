@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiPublicBarberAccountsRouteImport } from './routes/api/public/barber-accounts'
+import { Route as ApiPublicReviewsRouteImport } from './routes/api/public/reviews'
 import { Route as ApiPublicSiteDataRouteImport } from './routes/api/public/site-data'
 
 const IndexRoute = IndexRouteImport.update({
@@ -23,6 +24,11 @@ const ApiPublicBarberAccountsRoute = ApiPublicBarberAccountsRouteImport.update({
   path: '/api/public/barber-accounts',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicReviewsRoute = ApiPublicReviewsRouteImport.update({
+  id: '/api/public/reviews',
+  path: '/api/public/reviews',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicSiteDataRoute = ApiPublicSiteDataRouteImport.update({
   id: '/api/public/site-data',
   path: '/api/public/site-data',
@@ -32,30 +38,47 @@ const ApiPublicSiteDataRoute = ApiPublicSiteDataRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/api/public/barber-accounts': typeof ApiPublicBarberAccountsRoute
+  '/api/public/reviews': typeof ApiPublicReviewsRoute
   '/api/public/site-data': typeof ApiPublicSiteDataRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/api/public/barber-accounts': typeof ApiPublicBarberAccountsRoute
+  '/api/public/reviews': typeof ApiPublicReviewsRoute
   '/api/public/site-data': typeof ApiPublicSiteDataRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/api/public/barber-accounts': typeof ApiPublicBarberAccountsRoute
+  '/api/public/reviews': typeof ApiPublicReviewsRoute
   '/api/public/site-data': typeof ApiPublicSiteDataRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/public/barber-accounts' | '/api/public/site-data'
+  fullPaths:
+    | '/'
+    | '/api/public/barber-accounts'
+    | '/api/public/reviews'
+    | '/api/public/site-data'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/public/barber-accounts' | '/api/public/site-data'
-  id: '__root__' | '/' | '/api/public/barber-accounts' | '/api/public/site-data'
+  to:
+    | '/'
+    | '/api/public/barber-accounts'
+    | '/api/public/reviews'
+    | '/api/public/site-data'
+  id:
+    | '__root__'
+    | '/'
+    | '/api/public/barber-accounts'
+    | '/api/public/reviews'
+    | '/api/public/site-data'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ApiPublicBarberAccountsRoute: typeof ApiPublicBarberAccountsRoute
+  ApiPublicReviewsRoute: typeof ApiPublicReviewsRoute
   ApiPublicSiteDataRoute: typeof ApiPublicSiteDataRoute
 }
 
@@ -75,6 +98,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicBarberAccountsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/reviews': {
+      id: '/api/public/reviews'
+      path: '/api/public/reviews'
+      fullPath: '/api/public/reviews'
+      preLoaderRoute: typeof ApiPublicReviewsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/site-data': {
       id: '/api/public/site-data'
       path: '/api/public/site-data'
@@ -88,6 +118,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ApiPublicBarberAccountsRoute: ApiPublicBarberAccountsRoute,
+  ApiPublicReviewsRoute: ApiPublicReviewsRoute,
   ApiPublicSiteDataRoute: ApiPublicSiteDataRoute,
 }
 export const routeTree = rootRouteImport

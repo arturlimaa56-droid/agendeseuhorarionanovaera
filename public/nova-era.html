@@ -160,7 +160,7 @@ select,textarea{width:100%;background:#0f0f10;color:var(--txt);border:1px solid 
   </div>
 
   <div id="page-about" class="site-page hide">
-    <section><h2>Quem Somos</h2><p>A Nova Era Barbearia é um espaço dedicado ao cuidado, ao estilo e à autoestima. Nosso objetivo é oferecer um atendimento atencioso e uma experiência de qualidade em cada visita.</p><div id="contact" class="hide"></div></section>
+    <section><h2>Quem Somos</h2><p>A Nova Era Barbearia é um espaço dedicado ao cuidado, ao estilo e à autoestima. Nosso objetivo é oferecer um atendimento atencioso e uma experiência de qualidade em cada visita.</p><div id="contact" class="hide"></div><h2 style="margin-top:22px">Onde estamos</h2><p id="aboutAddr">Ao lado da Lotérica Pé-Quente, Rua Três de Maio, São Francisco da Guarita, Parnaíba - PI</p><div style="margin-top:10px;border:1px solid var(--line);border-radius:14px;overflow:hidden"><iframe id="aboutMap" title="Mapa da Nova Era Barbearia" style="width:100%;height:300px;border:0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div><p style="text-align:center;margin-top:10px"><a class="lnk" id="aboutLoc" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Loteria+P%C3%A9+Quente%2C+Rua+Tr%C3%AAs+de+Maio%2C+S%C3%A3o+Francisco+da+Guarita%2C+Parna%C3%ADba+-+PI">📍 Localização · como chegar</a></p></section>
   </div>
 
   <div id="page-cuts" class="site-page hide">
@@ -206,6 +206,7 @@ function messageFor(template,b){var values={nome:b.name||"",barbeiro:b.barberNam
 try{var LS=localStorage.getItem("novaera_site");if(LS)DATA=JSON.parse(LS)}catch(e){}
 document.getElementById("mount").appendChild(document.getElementById("tpl").content.cloneNode(true));
 (function(){var f=document.getElementById("cardFrontTxt"),b=document.getElementById("cardBackTxt");if(f&&DATA.cardFront)f.textContent=DATA.cardFront;if(b&&DATA.cardBack)b.textContent=DATA.cardBack})();
+(function(){var q=DATA.addr||"Loteria Pé Quente, Rua Três de Maio, São Francisco da Guarita, Parnaíba - PI";var m=document.getElementById("aboutMap");if(m)m.src="https://www.google.com/maps?q="+encodeURIComponent(q)+"&output=embed";var a=document.getElementById("aboutAddr");if(a&&DATA.addr)a.textContent=DATA.addr;var l=document.getElementById("aboutLoc");if(l&&DATA.loc)l.href=DATA.loc})();
 var BARBERS=[{id:"b1",name:"Biel",cls:"t1",wa:"5586999981178"},{id:"b2",name:"Nicolas",cls:"t2",wa:"5586999981178"}]; // wa = WhatsApp de cada barbeiro (55 + DDD + número)
 var SERVICES=[{id:"corte",name:"Corte",min:30},{id:"barba",name:"Barba",min:15},{id:"combo",name:"Corte + Barba",min:30},{id:"corte-sobrancelha",name:"Corte + Sobrancelha",min:30},{id:"corte-pigmentacao",name:"Corte + Pigmentação",min:30},{id:"quimica",name:"Química",min:0,whatsapp:true}];
 function api(o){return fetch("/api/public/barber-accounts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||"erro");return j.data})})}

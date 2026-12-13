@@ -519,7 +519,7 @@ function renderShowcase(){
   (DATA.links||[]).forEach(function(l){if(l.l&&PUB.test(l.u||""))h+='<a class="lnk" target="_blank" rel="noopener" href="'+attr(l.u)+'">'+esc(l.l)+'</a>'});
   var any=h;
   if(!any)h='<p class="note">Em breve você vai ver aqui as fotos dos nossos trabalhos.</p>';
-  if(PUB.test(DATA.loc||""))h='<div><a class="lnk" target="_blank" rel="noopener" href="'+attr(DATA.loc)+'">📍 Localização · como chegar</a></div>'+h;
+  if(PUB.test(DATA.loc||""))h='<div><a class="lnk" target="_blank" rel="noopener" href="'+attr(DATA.loc)+'">📍 Localização · como chegar</a></div>'+(DATA.addr?'<div style="margin-top:10px;border:1px solid var(--line);border-radius:14px;overflow:hidden"><iframe title="Mapa da Nova Era Barbearia" src="https://www.google.com/maps?q='+encodeURIComponent(DATA.addr)+'&output=embed" style="width:100%;height:300px;border:0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div><p class="note" style="text-align:center">Arraste o mapa para explorar, sem sair do site.</p>':'')'+h;
   $("showcase").innerHTML="<h2>Galeria de trabalhos</h2>"+h;
 }
 function shrink(f){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.62))};im.onerror=no;im.src=r.result};r.onerror=no;r.readAsDataURL(f)})}
@@ -542,7 +542,7 @@ function renderEditor(){
     '<div class="gal">'+(d.photos||[]).map(function(u,k){return '<div class="ph"><img alt="" src="'+u+'"><button type="button" data-rm="'+b.id+':'+k+'">×</button></div>'}).join("")+'</div></div>';
   });
   h+='<div class="sub r"><b>Dias fechados</b><p class="note">Marque feriados ou dias sem atendimento. Nesses dias os clientes não conseguem agendar.</p><label>Dia</label><input type="date" id="clDate"><label>Quem não atende</label><select id="clWho"><option value="all">A barbearia toda</option>'+BARBERS.filter(function(b){return !ME||b.id===ME.b}).map(function(b){return '<option value="'+b.id+'">Só '+esc(b.name)+'</option>'}).join("")+'</select><label>Motivo (opcional)</label><input id="clNote" maxlength="30" placeholder="Ex.: Feriado"><button class="go" type="button" id="clAdd">Fechar este dia</button><div id="clList"></div></div>';
-  h+='<div class="sub"><b>Localização da barbearia</b><label>Link do Google Maps</label><input id="locIn" placeholder="https://maps.app.goo.gl/..." value="'+attr(ED.loc||"")+'"></div>';
+  h+='<div class="sub"><b>Localização da barbearia</b><label>Endereço (para o mapa incorporado)</label><input id="addrIn" placeholder="Rua, bairro, cidade - UF" value="'+attr(ED.addr||"")+'"><label>Link do Google Maps</label><input id="locIn" placeholder="https://maps.app.goo.gl/..." value="'+attr(ED.loc||"")+'"></div>';
   h+='<div class="sub"><b>Links da barbearia</b>';
   for(var k=0;k<3;k++){var l=ED.links[k]||{};h+='<label>Nome do link</label><input data-l="'+k+'" data-g="l" maxlength="30" value="'+attr(l.l||"")+'"><label>Endereço (https://...)</label><input data-l="'+k+'" data-g="u" value="'+attr(l.u||"")+'">'}
   h+='</div><div class="msg err hide" id="edErr"></div><button class="go" id="edSave">Salvar e publicar</button>';
@@ -551,7 +551,7 @@ function renderEditor(){
 }
 $("edWrap").addEventListener("input",function(e){
   var t=e.target;
-  if(t.id==="locIn")ED.loc=t.value;
+  if(t.id==="locIn")ED.loc=t.value;   if(t.id==="addrIn")ED.addr=t.value;
   if(t.id==="homeTitleIn")ED.homeTitle=t.value;
   if(t.id==="homeCopyIn")ED.homeCopy=t.value;
   if(t.dataset.f)ED.barbers[t.dataset.b][t.dataset.f]=t.value;
@@ -578,6 +578,7 @@ async function saveEd(){
   BARBERS.forEach(function(b){var d=out.barbers[b.id]=out.barbers[b.id]||{};d.wa=waNum(d.wa);d.ig=(d.ig||"").trim();d.bio=(d.bio||"").trim();d.bookingMessage=(d.bookingMessage||DEFAULT_BOOKING_MESSAGE).trim().slice(0,1000);d.cancelMessage=(d.cancelMessage||DEFAULT_CANCEL_MESSAGE).trim().slice(0,1000)});
   out.links=(out.links||[]).filter(function(l){return l&&l.l&&PUB.test((l.u||"").trim())}).map(function(l){return {l:l.l.trim(),u:l.u.trim()}});
   out.loc=(out.loc||"").trim();
+  out.addr=(out.addr||"").trim().slice(0,200);
   out.homeTitle=(out.homeTitle||"Seu estilo começa aqui.").trim().slice(0,100);
   out.homeCopy=(out.homeCopy||"Cuidado, precisão e personalidade em cada detalhe. Escolha seu barbeiro e reserve seu horário.").trim().slice(0,240);
   if(out.loc&&!PUB.test(out.loc))return edErr("O link da localização precisa começar com https://");

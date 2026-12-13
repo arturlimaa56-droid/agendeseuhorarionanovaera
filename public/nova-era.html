@@ -570,7 +570,36 @@ $("edWrap").addEventListener("click",function(e){
 });
 function buildHTML(data){
   var j=JSON.stringify(data).replace(/</g,"\\u003c"),E="<"+"/script>";
-  return '<!DOCTYPE html>\n<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>'+SRC.title+'</title><style id="app-style">'+SRC.sty+'</style></head><body><template id="tpl">'+SRC.tpl+'</template><div id="mount"></div>\n<script type="application/json" id="site-data">'+j+E+'\n<script id="app-code">'+SRC.code+E+'<style>@keyframes neTabIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}.page.on{animation:neTabIn .35s ease both}#siteTabs button{transition:all .25s ease}</style></body></html>';
+  return '<!DOCTYPE html>\n<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>'+SRC.title+'</title><style id="app-style">'+SRC.sty+'</style></head><body><template id="tpl">'+SRC.tpl+'</template><div id="mount"></div>\n<script type="application/json" id="site-data">'+j+E+'\n<script id="app-code">'+SRC.code+E+'<style>@keyframes neTabIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}.page.on{animation:neTabIn .35s ease both}#siteTabs button{transition:all .25s ease}</style><style>
+/* Refinamento elegante */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap");
+body{font-family:Inter,system-ui,sans-serif;font-weight:400;letter-spacing:.01em}
+h1,h2,.home-title,.brand-name,.review-average,.done .big{font-family:"Bodoni Moda",Didot,serif}
+header{padding:30px 16px 26px;border-bottom:1px solid rgba(201,162,74,.16)}
+.brand-logo{width:min(210px,58vw);height:min(210px,58vw);border-width:1px;box-shadow:0 0 0 8px rgba(201,162,74,.05),0 18px 44px rgba(0,0,0,.5)}
+main{padding:26px 18px 70px}
+section{background:rgba(18,18,20,.92);border:1px solid rgba(201,162,74,.14);border-radius:16px;padding:22px 20px;margin-bottom:18px;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+h2{font-size:.82rem;letter-spacing:.3em;margin-bottom:16px}
+.home-hero{border-radius:20px;padding:40px 24px 34px;border-color:rgba(201,162,74,.32);box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.home-title{font-weight:500;letter-spacing:.02em}
+.home-copy{font-size:.92rem;line-height:1.65}
+.go{border-radius:999px;padding:15px;letter-spacing:.22em;font-size:.82rem;font-weight:600;box-shadow:0 10px 26px rgba(201,162,74,.22)}
+.home-whatsapp{border-radius:999px;padding:13px;font-size:.78rem;letter-spacing:.18em}
+.opt{border-radius:12px;padding:12px 8px;background:#101012}
+.opt.on{font-weight:600}
+.barber,.sub{border-top:1px solid rgba(201,162,74,.35)}
+.barber+.barber,.sub.r{border-top-color:rgba(201,162,74,.35)}
+input,select,textarea{border-radius:12px;background:#0d0d0f}
+label{font-size:.7rem;letter-spacing:.22em}
+#siteTabs{background:rgba(8,8,9,.96);backdrop-filter:blur(10px);border-top:1px solid rgba(201,162,74,.3)}
+#siteTabs button{font-family:Inter,system-ui,sans-serif;font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+.opening-banner{border-radius:12px;font-size:13px}
+.style-card{border-radius:14px;padding:16px}
+.gal img,.home-work .gal img{border-radius:12px}
+.lnk{border-radius:999px;padding:7px 14px}
+.row{padding:12px 0}
+.side-card-face{border-radius:10px;box-shadow:0 16px 40px rgba(0,0,0,.45)}
+</style></body></html>';
 }
 async function saveEd(){
   $("edErr").classList.add("hide");
@@ -690,4 +719,33 @@ setReviewRating(0);renderReviews();fetchReviews();updateOpening();scheduleCard()
 
 renderAll();renderServices();renderShowcase();
 })();
-</script><style>@keyframes neTabIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}.page.on{animation:neTabIn .35s ease both}#siteTabs button{transition:all .25s ease}</style></body></html>
+</script><style>@keyframes neTabIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}.page.on{animation:neTabIn .35s ease both}#siteTabs button{transition:all .25s ease}</style><style>
+/* Refinamento elegante */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap");
+body{font-family:Inter,system-ui,sans-serif;font-weight:400;letter-spacing:.01em}
+h1,h2,.home-title,.brand-name,.review-average,.done .big{font-family:"Bodoni Moda",Didot,serif}
+header{padding:30px 16px 26px;border-bottom:1px solid rgba(201,162,74,.16)}
+.brand-logo{width:min(210px,58vw);height:min(210px,58vw);border-width:1px;box-shadow:0 0 0 8px rgba(201,162,74,.05),0 18px 44px rgba(0,0,0,.5)}
+main{padding:26px 18px 70px}
+section{background:rgba(18,18,20,.92);border:1px solid rgba(201,162,74,.14);border-radius:16px;padding:22px 20px;margin-bottom:18px;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+h2{font-size:.82rem;letter-spacing:.3em;margin-bottom:16px}
+.home-hero{border-radius:20px;padding:40px 24px 34px;border-color:rgba(201,162,74,.32);box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.home-title{font-weight:500;letter-spacing:.02em}
+.home-copy{font-size:.92rem;line-height:1.65}
+.go{border-radius:999px;padding:15px;letter-spacing:.22em;font-size:.82rem;font-weight:600;box-shadow:0 10px 26px rgba(201,162,74,.22)}
+.home-whatsapp{border-radius:999px;padding:13px;font-size:.78rem;letter-spacing:.18em}
+.opt{border-radius:12px;padding:12px 8px;background:#101012}
+.opt.on{font-weight:600}
+.barber,.sub{border-top:1px solid rgba(201,162,74,.35)}
+.barber+.barber,.sub.r{border-top-color:rgba(201,162,74,.35)}
+input,select,textarea{border-radius:12px;background:#0d0d0f}
+label{font-size:.7rem;letter-spacing:.22em}
+#siteTabs{background:rgba(8,8,9,.96);backdrop-filter:blur(10px);border-top:1px solid rgba(201,162,74,.3)}
+#siteTabs button{font-family:Inter,system-ui,sans-serif;font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+.opening-banner{border-radius:12px;font-size:13px}
+.style-card{border-radius:14px;padding:16px}
+.gal img,.home-work .gal img{border-radius:12px}
+.lnk{border-radius:999px;padding:7px 14px}
+.row{padding:12px 0}
+.side-card-face{border-radius:10px;box-shadow:0 16px 40px rgba(0,0,0,.45)}
+</style></body></html>

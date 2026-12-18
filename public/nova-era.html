@@ -301,7 +301,7 @@ function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"
 function daysList(){var out=[],d=new Date();while(out.length<12){if(d.getDay()!==0)out.push(new Date(d));d.setDate(d.getDate()+1)}return out}
 function tm(t){var p=t.split(":");return +p[0]*60+ +p[1]}
 function specialFor(k){return (DATA.special||[]).filter(function(s){return s.d===k})[0]||null}
-function dayWindows(k){var s=k?specialFor(k):null;if(s)return [[tm(s.start),tm(s.ls)],[tm(s.le),tm(s.end)]];return [[540,720],[840,1140]]}
+function dayWindows(k){var s=k?specialFor(k):null;if(s)return s.ls===s.le?[[tm(s.start),tm(s.end)]]:[[tm(s.start),tm(s.ls)],[tm(s.le),tm(s.end)]];return [[540,720],[840,1140]]}
 function times(k){var o=[];dayWindows(k).forEach(function(w){for(var m=w[0];m<w[1];m+=30)o.push(String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"))});return o}
 function svc(){return SERVICES.filter(function(s){return s.id===sel.service})[0]}
 function fits(st,d,k){var e=st+d;return dayWindows(k).some(function(w){return st>=w[0]&&e<=w[1]})}
@@ -324,7 +324,7 @@ function renderSlots(){
   if(svc()&&svc().whatsapp){$("slotNote").textContent="Serviço de química: toque em “Conversar no WhatsApp” para combinar os detalhes diretamente com o barbeiro.";return}
   if(!sel.barber||!sel.date||!sel.service){$("slotNote").textContent="Escolha barbeiro, serviço e dia para ver os horários.";return}
   var sp=specialFor(sel.date);
-  $("slotNote").textContent=sp?("Horário especial neste dia: "+sp.start+" às "+sp.end+" (almoço "+sp.ls+"–"+sp.le+")."):"";
+  $("slotNote").textContent=sp?(sp.ls===sp.le?("Horário especial neste dia: "+sp.start+" às "+sp.end+", direto, sem pausa para almoço."):("Horário especial neste dia: "+sp.start+" às "+sp.end+" (almoço "+sp.ls+"–"+sp.le+").")):"";
   var dur=svc().min;
   var now=new Date(),today=iso(now),nm=now.getHours()*60+now.getMinutes();
   times(sel.date).forEach(function(t){
@@ -587,7 +587,7 @@ async function saveEd(){
   out.homeCopy=(out.homeCopy||"Cuidado, precisão e personalidade em cada detalhe. Escolha seu barbeiro e reserve seu horário.").trim().slice(0,240);
   if(out.loc&&!PUB.test(out.loc))return edErr("O link da localização precisa começar com https://");
   out.closed=(out.closed||[]).filter(function(c){return c&&/^\d{4}-\d{2}-\d{2}$/.test(c.d)&&c.d>=iso(new Date())}).map(function(c){return {d:c.d,b:c.b,n:(c.n||"").slice(0,30)}});
-  out.special=(out.special||[]).filter(function(s){return s&&/^\d{4}-\d{2}-\d{2}$/.test(s.d)&&s.d>=iso(new Date())&&/^\d{2}:\d{2}$/.test(s.start)&&/^\d{2}:\d{2}$/.test(s.ls)&&/^\d{2}:\d{2}$/.test(s.le)&&/^\d{2}:\d{2}$/.test(s.end)&&s.start<s.ls&&s.ls<s.le&&s.le<s.end}).map(function(s){return {d:s.d,start:s.start,ls:s.ls,le:s.le,end:s.end}});
+  out.special=(out.special||[]).filter(function(s){return s&&/^\d{4}-\d{2}-\d{2}$/.test(s.d)&&s.d>=iso(new Date())&&/^\d{2}:\d{2}$/.test(s.start)&&/^\d{2}:\d{2}$/.test(s.ls)&&/^\d{2}:\d{2}$/.test(s.le)&&/^\d{2}:\d{2}$/.test(s.end)&&s.start<s.ls&&s.ls<=s.le&&s.le<s.end}).map(function(s){return {d:s.d,start:s.start,ls:s.ls,le:s.le,end:s.end}});
   if(!siteRef||!photoRef){
     try{
       localStorage.setItem("novaera_site",JSON.stringify(out));DATA=out;$("homeTitle").textContent=out.homeTitle;$("homeCopy").textContent=out.homeCopy;renderShowcase();renderSlots();
@@ -626,13 +626,13 @@ document.addEventListener("keydown",function(e){if(!LB)return;if(e.key==="Escape
 function galleryClick(e){var t=e.target;if(t.dataset&&t.dataset.g){var ph=((DATA.barbers[t.dataset.g]||{}).photos||[]).filter(okImg);if(ph.length){LB={ph:ph,k:+t.dataset.k};drawLb()}}}
 $("showcase").addEventListener("click",galleryClick);
 $("homeWork").addEventListener("click",galleryClick);
-function renderSpecial(){var l=$("spList");if(!l)return;var a=(ED.special=ED.special||[]).map(function(s,i){return {s:s,i:i}}).sort(function(x,y){return x.s.d.localeCompare(y.s.d)});l.innerHTML=a.map(function(o){var s=o.s;return '<div class="row"><span class="c">'+esc(fmtDate(s.d))+'<small>'+esc(s.start)+'–'+esc(s.end)+' · almoço '+esc(s.ls)+'–'+esc(s.le)+'</small></span><button class="x" type="button" data-rs="'+o.i+'">Remover</button></div>'}).join("")}
+function renderSpecial(){var l=$("spList");if(!l)return;var a=(ED.special=ED.special||[]).map(function(s,i){return {s:s,i:i}}).sort(function(x,y){return x.s.d.localeCompare(y.s.d)});l.innerHTML=a.map(function(o){var s=o.s;return '<div class="row"><span class="c">'+esc(fmtDate(s.d))+'<small>'+esc(s.start)+'–'+esc(s.end)+(s.ls===s.le?' · direto, sem almoço':' · almoço '+esc(s.ls)+'–'+esc(s.le))+'</small></span><button class="x" type="button" data-rs="'+o.i+'">Remover</button></div>'}).join("")}
 function renderClosed(){var l=$("clList");if(!l)return;var a=(ED.closed=ED.closed||[]).map(function(c,i){return {c:c,i:i}}).sort(function(x,y){return x.c.d.localeCompare(y.c.d)});l.innerHTML=a.map(function(o){var c=o.c,w=c.b==="all"?"Todos":(BARBERS.filter(function(b){return b.id===c.b})[0]||{}).name;return '<div class="row"><span class="c">'+esc(fmtDate(c.d))+' · '+esc(w||"")+(c.n?'<small>'+esc(c.n)+'</small>':"")+'</span><button class="x" type="button" data-rc="'+o.i+'">Remover</button></div>'}).join("")}
 $("edWrap").addEventListener("click",function(e){
   var t=e.target;
   if(t.id==="clAdd"){var dt=$("clDate").value,wh=$("clWho").value;if(!dt)return edErr("Escolha o dia que vai ficar fechado.");$("edErr").classList.add("hide");ED.closed=ED.closed||[];if(!ED.closed.some(function(c){return c.d===dt&&c.b===wh}))ED.closed.push({d:dt,b:wh,n:$("clNote").value.trim()});$("clDate").value="";$("clNote").value="";renderClosed()}
   if(t.dataset&&t.dataset.rc){ED.closed.splice(+t.dataset.rc,1);renderClosed()}
-  if(t.id==="spAdd"){var dt=$("spDate").value,st=$("spStart").value,ls=$("spLs").value,le=$("spLe").value,en=$("spEnd").value;if(!dt||!st||!ls||!le||!en)return edErr("Preencha o dia e todos os horários do horário especial.");if(!(st<ls&&ls<le&&le<en))return edErr("Confira a ordem: abre, almoço das, almoço até, fecha.");$("edErr").classList.add("hide");ED.special=(ED.special||[]).filter(function(s){return s.d!==dt});ED.special.push({d:dt,start:st,ls:ls,le:le,end:en});$("spDate").value="";renderSpecial()}
+  if(t.id==="spAdd"){var dt=$("spDate").value,st=$("spStart").value,ls=$("spLs").value,le=$("spLe").value,en=$("spEnd").value;if(!dt||!st||!ls||!le||!en)return edErr("Preencha o dia e todos os horários do horário especial.");if(!(st<ls&&ls<=le&&le<en))return edErr("Confira a ordem: abre, almoço das, almoço até, fecha. Para dia direto sem almoço, deixe os dois campos de almoço iguais.");$("edErr").classList.add("hide");ED.special=(ED.special||[]).filter(function(s){return s.d!==dt});ED.special.push({d:dt,start:st,ls:ls,le:le,end:en});$("spDate").value="";renderSpecial()}
   if(t.dataset&&t.dataset.rs){ED.special.splice(+t.dataset.rs,1);renderSpecial()}
 });
 function hashOpen(){if(location.hash==="#barbeiro"&&$("admin").classList.contains("hide"))$("adminBtn").onclick()}
